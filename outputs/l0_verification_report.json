@@ -1,0 +1,448 @@
+{
+  "status": "passed",
+  "pytest": {
+    "exit_code": 0,
+    "collected": 50,
+    "passed": 50,
+    "failed": 0,
+    "error": 0,
+    "skipped": 0,
+    "xfailed": 0,
+    "xpassed": 0,
+    "warnings": 18,
+    "modules": [
+      "test_accounting.py",
+      "test_analytic_fields.py",
+      "test_conversions.py",
+      "test_diagnostics_and_decoder.py",
+      "test_interpolants.py",
+      "test_metrics_null.py",
+      "test_reproducibility.py",
+      "test_solver_orders.py"
+    ]
+  },
+  "environment": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "torch": "2.10.0+cpu",
+    "numpy": "2.2.6",
+    "hardware": {
+      "device": "cpu",
+      "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+      "architecture": "AMD64",
+      "logical_cores": 16,
+      "torch_threads": 1
+    },
+    "git": {
+      "commit": null,
+      "dirty": null
+    },
+    "scipy": "1.15.3",
+    "pytest": "7.4.4"
+  },
+  "dtype": "torch.float64",
+  "tolerances": {
+    "order": {
+      "euler": [
+        0.95,
+        1.05
+      ],
+      "heun": [
+        1.95,
+        2.05
+      ]
+    },
+    "reference_rtol": 2e-13,
+    "reference_atol": 1e-14,
+    "reference_agreement": 2e-11,
+    "full": {
+      "score_atol": 1e-10,
+      "mass_atol": 1e-14,
+      "residual_atol": 1e-12
+    },
+    "diagonal": {
+      "score_atol": 1e-10,
+      "mass_atol": 1e-14,
+      "residual_atol": 1e-12
+    },
+    "monte_carlo": {
+      "atol": 0.02,
+      "standard_error_limit": 6.0
+    },
+    "conversions": {
+      "atol": 1e-11
+    },
+    "interpolant": {
+      "atol": 1e-08
+    }
+  },
+  "convergence": {
+    "order_linear": {
+      "initial": [
+        [
+          0.85,
+          0.4
+        ]
+      ],
+      "reference": [
+        [
+          0.5155510607557384,
+          0.2426122638850534
+        ]
+      ],
+      "reference_info": {
+        "method": "analytic"
+      },
+      "errors": [
+        {
+          "steps": 64,
+          "h": 0.015625,
+          "euler": 0.005950982721849871,
+          "heun": 5.57624345405743e-06
+        },
+        {
+          "steps": 128,
+          "h": 0.0078125,
+          "euler": 0.0029715228401946993,
+          "heun": 1.4217076737540008e-06
+        },
+        {
+          "steps": 256,
+          "h": 0.00390625,
+          "euler": 0.0014847823923325838,
+          "heun": 3.588527644727034e-07
+        },
+        {
+          "steps": 512,
+          "h": 0.001953125,
+          "euler": 0.0007421480678034675,
+          "heun": 9.013956256219882e-08
+        }
+      ],
+      "slopes": {
+        "euler": 1.0010997881126924,
+        "heun": 1.983912878511308
+      }
+    },
+    "order_nonlinear": {
+      "initial": [
+        [
+          0.85,
+          0.4
+        ]
+      ],
+      "reference": [
+        [
+          0.5124340617935192,
+          0.3053435114503817
+        ]
+      ],
+      "reference_info": {
+        "method": "analytic"
+      },
+      "errors": [
+        {
+          "steps": 64,
+          "h": 0.015625,
+          "euler": 0.002229326902345049,
+          "heun": 7.086720801609698e-06
+        },
+        {
+          "steps": 128,
+          "h": 0.0078125,
+          "euler": 0.0011105383605232665,
+          "heun": 1.7673776314391375e-06
+        },
+        {
+          "steps": 256,
+          "h": 0.00390625,
+          "euler": 0.000554245590707554,
+          "heun": 4.4129632783206755e-07
+        },
+        {
+          "steps": 512,
+          "h": 0.001953125,
+          "euler": 0.0002768678481019716,
+          "heun": 1.1025494698864334e-07
+        }
+      ],
+      "slopes": {
+        "euler": 1.0030678192523732,
+        "heun": 2.0020399435604115
+      }
+    },
+    "order_gmm": {
+      "initial": [
+        [
+          0.85,
+          0.4
+        ]
+      ],
+      "reference": [
+        [
+          1.3117763559124882,
+          0.11520450217446282
+        ]
+      ],
+      "reference_info": {
+        "method": "DOP853",
+        "calls": 446,
+        "RK45_calls": 896,
+        "agreement": 6.446353586139416e-14
+      },
+      "errors": [
+        {
+          "steps": 64,
+          "h": 0.015625,
+          "euler": 0.0229436569665891,
+          "heun": 5.579432857189123e-05
+        },
+        {
+          "steps": 128,
+          "h": 0.0078125,
+          "euler": 0.011528751408153739,
+          "heun": 1.358389417375675e-05
+        },
+        {
+          "steps": 256,
+          "h": 0.00390625,
+          "euler": 0.005778764163691561,
+          "heun": 3.3505769651492683e-06
+        },
+        {
+          "steps": 512,
+          "h": 0.001953125,
+          "euler": 0.002892999139041863,
+          "heun": 8.319833921988574e-07
+        }
+      ],
+      "slopes": {
+        "euler": 0.9958776056568686,
+        "heun": 2.0221675495315488
+      }
+    }
+  },
+  "measurements": {
+    "ledger_euler": {
+      "model_calls": 6,
+      "conditional_evals": 0,
+      "unconditional_evals": 6,
+      "sample_forward_equivalents": 6,
+      "accepted_steps": 6,
+      "rejected_steps": 0,
+      "diagnostic_model_calls": 0,
+      "decoder_calls": 0,
+      "decoder_jacobian_calls": 0,
+      "skip_final_corrector": false,
+      "skipped_correctors": 0,
+      "wall_clock_sec": 0.0011889000015798956,
+      "peak_memory_mb": 228.9609375,
+      "hardware": {
+        "device": "cpu",
+        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "architecture": "AMD64",
+        "logical_cores": 16,
+        "torch_threads": 12
+      }
+    },
+    "ledger_heun": {
+      "model_calls": 12,
+      "conditional_evals": 0,
+      "unconditional_evals": 12,
+      "sample_forward_equivalents": 12,
+      "accepted_steps": 6,
+      "rejected_steps": 0,
+      "diagnostic_model_calls": 0,
+      "decoder_calls": 0,
+      "decoder_jacobian_calls": 0,
+      "skip_final_corrector": false,
+      "skipped_correctors": 0,
+      "wall_clock_sec": 0.0006810999984736554,
+      "peak_memory_mb": 229.05859375,
+      "hardware": {
+        "device": "cpu",
+        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "architecture": "AMD64",
+        "logical_cores": 16,
+        "torch_threads": 12
+      }
+    },
+    "cfg_split": {
+      "model_calls": 2,
+      "conditional_evals": 1,
+      "unconditional_evals": 1,
+      "sample_forward_equivalents": 2,
+      "accepted_steps": 0,
+      "rejected_steps": 0,
+      "diagnostic_model_calls": 0,
+      "decoder_calls": 0,
+      "decoder_jacobian_calls": 0,
+      "skip_final_corrector": false,
+      "skipped_correctors": 0,
+      "wall_clock_sec": 0.0008186999984900467,
+      "peak_memory_mb": 229.6328125,
+      "hardware": {
+        "device": "cpu",
+        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "architecture": "AMD64",
+        "logical_cores": 16,
+        "torch_threads": 12
+      }
+    },
+    "cfg_packed": {
+      "model_calls": 1,
+      "conditional_evals": 1,
+      "unconditional_evals": 1,
+      "sample_forward_equivalents": 2,
+      "accepted_steps": 0,
+      "rejected_steps": 0,
+      "diagnostic_model_calls": 0,
+      "decoder_calls": 0,
+      "decoder_jacobian_calls": 0,
+      "skip_final_corrector": false,
+      "skipped_correctors": 0,
+      "wall_clock_sec": 0.0009292000031564385,
+      "peak_memory_mb": 229.78125,
+      "hardware": {
+        "device": "cpu",
+        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "architecture": "AMD64",
+        "logical_cores": 16,
+        "torch_threads": 12
+      }
+    },
+    "full": {
+      "max_score_error": 4.440892098500626e-16,
+      "max_mass_error": 2.220446049250313e-16,
+      "max_residual": 4.440892098500626e-16,
+      "score_atol": 1e-10,
+      "mass_atol": 1e-14,
+      "residual_atol": 1e-12
+    },
+    "diagonal": {
+      "max_score_error": 4.440892098500626e-16,
+      "max_mass_error": 2.220446049250313e-16,
+      "max_residual": 6.661338147750939e-16,
+      "score_atol": 1e-10,
+      "mass_atol": 1e-14,
+      "residual_atol": 1e-12
+    },
+    "monte_carlo": {
+      "seed": 3901,
+      "draws": 240000,
+      "max_error": 0.009616496619447079,
+      "max_standard_errors": 3.62875402964661,
+      "atol": 0.02,
+      "standard_error_limit": 6.0,
+      "min_effective_draws": 170794.0032311292
+    },
+    "conversions": {
+      "pairs": 16,
+      "maximum_error": 4.547473508864641e-13,
+      "atol": 1e-11
+    },
+    "decoder_scan": [
+      {
+        "gain": 0.0,
+        "latent": 0.05175624953989311,
+        "observed": 0.06210749944787175,
+        "jacobian_norm": 1.2,
+        "remainder": 2.7755575615628914e-17
+      },
+      {
+        "gain": 0.5,
+        "latent": 0.05175624953989311,
+        "observed": 0.09215989694233695,
+        "jacobian_norm": 1.8065306597126334,
+        "remainder": 0.0013393546832178166
+      },
+      {
+        "gain": 1.0,
+        "latent": 0.05175624953989311,
+        "observed": 0.12221229443680204,
+        "jacobian_norm": 2.4130613194252666,
+        "remainder": 0.002678709366435772
+      }
+    ],
+    "interpolant": {
+      "step": 1e-06,
+      "errors": [
+        8.22666379463044e-11,
+        2.8755664516211255e-11
+      ],
+      "atol": 1e-08
+    },
+    "real_vs_real": {
+      "metric": "L2 of mean difference",
+      "pool_seed": 71,
+      "seed": 314,
+      "pool_shape": [
+        4096,
+        6
+      ],
+      "results": {
+        "16": {
+          "repeats": 160,
+          "mean": 0.848162010911769,
+          "std": 0.233606548434608,
+          "q05": 0.4985713345864036,
+          "q50": 0.8298417720530653,
+          "q95": 1.2360645891820135
+        },
+        "64": {
+          "repeats": 160,
+          "mean": 0.4128487208665163,
+          "std": 0.12828391215065646,
+          "q05": 0.22439897668772696,
+          "q50": 0.39401434895984344,
+          "q95": 0.6045717409846243
+        },
+        "256": {
+          "repeats": 160,
+          "mean": 0.20647215015826062,
+          "std": 0.05869967549684621,
+          "q05": 0.10644560850412872,
+          "q50": 0.20285804154201464,
+          "q95": 0.31286033058391594
+        }
+      }
+    },
+    "resume": {
+      "config_hash": "9d0eb2cb0cecd3b35894a390cf4709c3f40da6d54be6f4cd41eb05a57c13ed7c",
+      "interrupt_step": 7,
+      "final_step": 25,
+      "exact": [
+        "model",
+        "ema",
+        "optimizer",
+        "scheduler",
+        "data_order",
+        "data_index",
+        "global_step",
+        "python_rng",
+        "numpy_rng",
+        "torch_cpu_rng"
+      ]
+    }
+  },
+  "sha256": {
+    "pyproject.toml": "ee30bdaacee525c427c45bad97e6728fc9380b853451c7a5644f7278c77ac944",
+    "src/latentbench/__init__.py": "2dd346f5c3a65e3f923303947577740a8d4f0ac5d66f5bdbc617560547619753",
+    "src/latentbench/accounting.py": "117539c68c5e9093a7b09e3602cf82d6f84eddf54341f4e3ce0143a99296e6e6",
+    "src/latentbench/analytic_fields.py": "288169a9b0f601613742c39380532c86bb8381bf64d41de4bcae58b65c71bb0f",
+    "src/latentbench/conversions.py": "5d3852bd4e53f7c9ba4e942aaffd7fb541bcbe3d322d2a93309cd1bdbac9f34b",
+    "src/latentbench/diagnostics.py": "a05c96920413fe128a11e9c8d82e5e3a09201655787c250bc555573a7f7a4cd0",
+    "src/latentbench/interpolants.py": "cc3e4fa8df0dc24691bb63714b31f10741676588bf9335bc3facbdd6205cda56",
+    "src/latentbench/metrics.py": "15c1c8e9a472a9a23bdbcff125ab99c925f871d6c61849c097d92309bbe966ae",
+    "src/latentbench/reproducibility.py": "a33d79e53585450838eac2bbfef6d5f8a2e8e1b5d6202e117941c2f7078d0f77",
+    "src/latentbench/solvers.py": "ebfef590ea9654cd5d96232bccb4e78633c5993f82366cf40957e5b06a604e2d",
+    "tests/test_accounting.py": "e4bd949aed610ed18744c5bbc560aa32b82061f598afef801f24a68179bae137",
+    "tests/test_analytic_fields.py": "3a0cd4b00588ab02cc06e179fd19b0671c458c62c1c9647969d3cf128f1cc6b2",
+    "tests/test_conversions.py": "d52c6d53c629af823ac1b6f34d960c23c8671e18848ff37c0ba4893700459538",
+    "tests/test_diagnostics_and_decoder.py": "9725f660fb0feda9eeaaf50b0d86fde2c002e8535b95e3f815b79a60a34d6c45",
+    "tests/test_interpolants.py": "8b87cc77a7fe80a9a68325482db2c63563c61a801d5efc224ad2a460d132a117",
+    "tests/test_metrics_null.py": "2e75b497aeba9121864d57f841cb4b3024f8032a373120ea2d036c0177a2bdaf",
+    "tests/test_reproducibility.py": "c8154e307c809f1a00e7aba087a74bc23e547e130d3f56941ed17a226ecd7e04",
+    "tests/test_solver_orders.py": "17a7467c07fd9070b479eb07603ea3fc85380d25da329ade8aac5d6d35b5a138"
+  }
+}

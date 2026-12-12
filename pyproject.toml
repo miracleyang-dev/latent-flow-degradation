@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "latent-flow-degradation"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["torch>=2,<3", "numpy>=1.23", "psutil>=5; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4", "scipy>=1.10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider"
