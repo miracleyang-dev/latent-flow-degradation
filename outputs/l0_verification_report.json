@@ -41,8 +41,8 @@
       "torch_threads": 1
     },
     "git": {
-      "commit": "786dfe021cf302525b9c582890504103ca70e81e",
-      "dirty": true
+      "commit": "5ede59a65197b0e6cdf42f60f9ecea6f814e7089",
+      "dirty": false
     },
     "scipy": "1.15.3",
     "pytest": "8.4.2"
@@ -250,8 +250,8 @@
       "decoder_jacobian_calls": 0,
       "skip_final_corrector": false,
       "skipped_correctors": 0,
-      "wall_clock_sec": 0.0016272999928332865,
-      "peak_memory_mb": 245.1640625,
+      "wall_clock_sec": 0.046035700011998415,
+      "peak_memory_mb": 245.6953125,
       "peak_cuda_memory_mb": null,
       "hardware": {
         "device": "cpu",
@@ -275,8 +275,8 @@
       "decoder_jacobian_calls": 0,
       "skip_final_corrector": false,
       "skipped_correctors": 0,
-      "wall_clock_sec": 0.001193300005979836,
-      "peak_memory_mb": 245.1640625,
+      "wall_clock_sec": 0.0026596999960020185,
+      "peak_memory_mb": 245.6953125,
       "peak_cuda_memory_mb": null,
       "hardware": {
         "device": "cpu",
@@ -300,8 +300,8 @@
       "decoder_jacobian_calls": 0,
       "skip_final_corrector": false,
       "skipped_correctors": 0,
-      "wall_clock_sec": 0.001301399985095486,
-      "peak_memory_mb": 245.1640625,
+      "wall_clock_sec": 0.010127699992153794,
+      "peak_memory_mb": 245.6953125,
       "peak_cuda_memory_mb": null,
       "hardware": {
         "device": "cpu",
@@ -325,8 +325,8 @@
       "decoder_jacobian_calls": 0,
       "skip_final_corrector": false,
       "skipped_correctors": 0,
-      "wall_clock_sec": 0.0008845000120345503,
-      "peak_memory_mb": 245.1640625,
+      "wall_clock_sec": 0.0056680999987293035,
+      "peak_memory_mb": 245.6953125,
       "peak_cuda_memory_mb": null,
       "hardware": {
         "device": "cpu",
@@ -403,8 +403,8 @@
       "decoder_jacobian_calls": 0,
       "skip_final_corrector": false,
       "skipped_correctors": 0,
-      "wall_clock_sec": 0.00399440000182949,
-      "peak_memory_mb": 376.04296875,
+      "wall_clock_sec": 0.0028114999877288938,
+      "peak_memory_mb": 369.99609375,
       "peak_cuda_memory_mb": null,
       "hardware": {
         "device": "cpu",
@@ -443,8 +443,8 @@
         "decoder_jacobian_calls": 0,
         "skip_final_corrector": false,
         "skipped_correctors": 0,
-        "wall_clock_sec": 0.04420219999155961,
-        "peak_memory_mb": 376.04296875,
+        "wall_clock_sec": 0.054126600007293746,
+        "peak_memory_mb": 370.05078125,
         "peak_cuda_memory_mb": null,
         "hardware": {
           "device": "cpu",
@@ -480,8 +480,8 @@
         "decoder_jacobian_calls": 0,
         "skip_final_corrector": false,
         "skipped_correctors": 0,
-        "wall_clock_sec": 0.03417629998875782,
-        "peak_memory_mb": 376.04296875,
+        "wall_clock_sec": 0.03162660001544282,
+        "peak_memory_mb": 370.0703125,
         "peak_cuda_memory_mb": null,
         "hardware": {
           "device": "cpu",
