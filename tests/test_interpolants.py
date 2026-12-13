@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from latentbench.interpolants import LINEAR, Coefficients, sampling_grid, validate_endpoints, validate_grid
+from latentbench.interpolants import LINEAR, Coefficients, batch_time, sampling_grid, validate_endpoints, validate_grid
 
 
 def test_linear_interpolant(record_property):
@@ -37,3 +37,14 @@ def test_endpoint_guard():
 def test_bad_grids(values):
     with pytest.raises(ValueError):
         validate_grid(torch.tensor(values, dtype=torch.float64))
+
+
+@pytest.mark.parametrize("shape", [(3, 5), (3, 2, 5), (3, 2, 4, 5)])
+def test_time_broadcasts_along_batch_only(shape):
+    state = torch.ones(shape, dtype=torch.float64)
+    times = state.new_tensor([0.25, 0.5, 0.75])
+    assert batch_time(state, 0.5).shape == (1,) * len(shape)
+    scaled = state * batch_time(state, times)
+    assert torch.equal(scaled.flatten(1), times[:, None].expand(-1, state[0].numel()))
+    with pytest.raises(ValueError, match="time"):
+        batch_time(state, times[:2])

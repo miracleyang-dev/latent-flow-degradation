@@ -1,4 +1,5 @@
 import json
+from unittest.mock import Mock
 
 import pytest
 import torch
@@ -107,3 +108,40 @@ def test_context_cannot_be_bypassed(operation):
             operation(bypass, STATE, sampling_grid(1))
     with pytest.raises(AttributeError):
         EvaluationContext(raw).velocity = raw
+
+
+@pytest.mark.parametrize("solver", [euler, heun])
+def test_grid_and_ledger_follow_actual_state_device(solver):
+    for device in (["cpu", "cuda"] if torch.cuda.is_available() else ["cpu"]):
+        state = torch.ones((3, 2, 4, 5), dtype=torch.float32, device=device)
+        grid = sampling_grid(4, device=state.device, dtype=state.dtype)
+        context = EvaluationContext(lambda position, time: torch.full_like(position, 0.25))
+        assert torch.equal(solver(context, state, grid), 0.75 * state)
+        ledger = context.ledger
+        assert ledger.hardware["torch_threads"] == torch.get_num_threads() == 1
+        assert ledger.hardware["device"] == device
+        if device == "cpu":
+            assert ledger.peak_cuda_memory_mb is None and "gpu_name" not in ledger.hardware
+        else:
+            assert ledger.peak_cuda_memory_mb > 0
+            assert ledger.hardware["gpu_name"] == torch.cuda.get_device_name(state.device)
+
+
+def test_cuda_metadata_with_mocked_device(monkeypatch):
+    device = torch.device("cuda:2")
+    name = Mock(return_value="test GPU")
+    peak = Mock(return_value=9 * 2**20)
+    monkeypatch.setattr(torch.cuda, "get_device_name", name)
+    monkeypatch.setattr(torch.cuda, "max_memory_allocated", peak)
+    monkeypatch.setattr(torch.version, "cuda", "test version")
+    state = Mock(spec=torch.Tensor, device=device)
+    context = EvaluationContext(lambda position, time: position)
+    context.velocity(state, TIME)
+    ledger = context.ledger
+    name.assert_called_once_with(device)
+    peak.assert_called_once_with(device)
+    assert ledger.hardware["device_index"] == 2 and ledger.hardware["gpu_name"] == "test GPU"
+    assert ledger.hardware["cuda_version"] == "test version" and ledger.peak_cuda_memory_mb == 9
+    assert ledger.peak_memory_mb > 0
+    with pytest.raises(ValueError, match="separate EvaluationContext"):
+        context.velocity(STATE, TIME)

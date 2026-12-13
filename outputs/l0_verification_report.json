@@ -2,8 +2,8 @@
   "status": "passed",
   "pytest": {
     "exit_code": 0,
-    "collected": 50,
-    "passed": 50,
+    "collected": 63,
+    "passed": 63,
     "failed": 0,
     "error": 0,
     "skipped": 0,
@@ -19,6 +19,13 @@
       "test_metrics_null.py",
       "test_reproducibility.py",
       "test_solver_orders.py"
+    ],
+    "warning_summary": [
+      {
+        "category": "DeprecationWarning",
+        "message": "`torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.",
+        "count": 18
+      }
     ]
   },
   "environment": {
@@ -34,11 +41,11 @@
       "torch_threads": 1
     },
     "git": {
-      "commit": null,
-      "dirty": null
+      "commit": "786dfe021cf302525b9c582890504103ca70e81e",
+      "dirty": true
     },
     "scipy": "1.15.3",
-    "pytest": "7.4.4"
+    "pytest": "8.4.2"
   },
   "dtype": "torch.float64",
   "tolerances": {
@@ -70,6 +77,12 @@
       "standard_error_limit": 6.0
     },
     "conversions": {
+      "atol": 1e-11
+    },
+    "matrix_free_velocity": {
+      "atol": 1e-11
+    },
+    "matrix_free_decoder": {
       "atol": 1e-11
     },
     "interpolant": {
@@ -231,18 +244,21 @@
       "accepted_steps": 6,
       "rejected_steps": 0,
       "diagnostic_model_calls": 0,
+      "jvp_calls": 0,
+      "vjp_calls": 0,
       "decoder_calls": 0,
       "decoder_jacobian_calls": 0,
       "skip_final_corrector": false,
       "skipped_correctors": 0,
-      "wall_clock_sec": 0.0011889000015798956,
-      "peak_memory_mb": 228.9609375,
+      "wall_clock_sec": 0.0016272999928332865,
+      "peak_memory_mb": 245.1640625,
+      "peak_cuda_memory_mb": null,
       "hardware": {
         "device": "cpu",
         "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
         "architecture": "AMD64",
         "logical_cores": 16,
-        "torch_threads": 12
+        "torch_threads": 1
       }
     },
     "ledger_heun": {
@@ -253,18 +269,21 @@
       "accepted_steps": 6,
       "rejected_steps": 0,
       "diagnostic_model_calls": 0,
+      "jvp_calls": 0,
+      "vjp_calls": 0,
       "decoder_calls": 0,
       "decoder_jacobian_calls": 0,
       "skip_final_corrector": false,
       "skipped_correctors": 0,
-      "wall_clock_sec": 0.0006810999984736554,
-      "peak_memory_mb": 229.05859375,
+      "wall_clock_sec": 0.001193300005979836,
+      "peak_memory_mb": 245.1640625,
+      "peak_cuda_memory_mb": null,
       "hardware": {
         "device": "cpu",
         "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
         "architecture": "AMD64",
         "logical_cores": 16,
-        "torch_threads": 12
+        "torch_threads": 1
       }
     },
     "cfg_split": {
@@ -275,18 +294,21 @@
       "accepted_steps": 0,
       "rejected_steps": 0,
       "diagnostic_model_calls": 0,
+      "jvp_calls": 0,
+      "vjp_calls": 0,
       "decoder_calls": 0,
       "decoder_jacobian_calls": 0,
       "skip_final_corrector": false,
       "skipped_correctors": 0,
-      "wall_clock_sec": 0.0008186999984900467,
-      "peak_memory_mb": 229.6328125,
+      "wall_clock_sec": 0.001301399985095486,
+      "peak_memory_mb": 245.1640625,
+      "peak_cuda_memory_mb": null,
       "hardware": {
         "device": "cpu",
         "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
         "architecture": "AMD64",
         "logical_cores": 16,
-        "torch_threads": 12
+        "torch_threads": 1
       }
     },
     "cfg_packed": {
@@ -297,18 +319,21 @@
       "accepted_steps": 0,
       "rejected_steps": 0,
       "diagnostic_model_calls": 0,
+      "jvp_calls": 0,
+      "vjp_calls": 0,
       "decoder_calls": 0,
       "decoder_jacobian_calls": 0,
       "skip_final_corrector": false,
       "skipped_correctors": 0,
-      "wall_clock_sec": 0.0009292000031564385,
-      "peak_memory_mb": 229.78125,
+      "wall_clock_sec": 0.0008845000120345503,
+      "peak_memory_mb": 245.1640625,
+      "peak_cuda_memory_mb": null,
       "hardware": {
         "device": "cpu",
         "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
         "architecture": "AMD64",
         "logical_cores": 16,
-        "torch_threads": 12
+        "torch_threads": 1
       }
     },
     "full": {
@@ -364,6 +389,109 @@
         "remainder": 0.002678709366435772
       }
     ],
+    "ledger_kinematics_and_dense": {
+      "model_calls": 3,
+      "conditional_evals": 0,
+      "unconditional_evals": 3,
+      "sample_forward_equivalents": 3,
+      "accepted_steps": 0,
+      "rejected_steps": 0,
+      "diagnostic_model_calls": 3,
+      "jvp_calls": 1,
+      "vjp_calls": 3,
+      "decoder_calls": 0,
+      "decoder_jacobian_calls": 0,
+      "skip_final_corrector": false,
+      "skipped_correctors": 0,
+      "wall_clock_sec": 0.00399440000182949,
+      "peak_memory_mb": 376.04296875,
+      "peak_cuda_memory_mb": null,
+      "hardware": {
+        "device": "cpu",
+        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "architecture": "AMD64",
+        "logical_cores": 16,
+        "torch_threads": 1
+      }
+    },
+    "matrix_free_velocity": {
+      "shape": [
+        3,
+        2,
+        16,
+        16
+      ],
+      "iterations": 10,
+      "estimate": [
+        0.0,
+        1.0,
+        3.0000000000000004
+      ],
+      "max_error": 4.440892098500626e-16,
+      "atol": 1e-11,
+      "ledger": {
+        "model_calls": 11,
+        "conditional_evals": 0,
+        "unconditional_evals": 11,
+        "sample_forward_equivalents": 11,
+        "accepted_steps": 0,
+        "rejected_steps": 0,
+        "diagnostic_model_calls": 11,
+        "jvp_calls": 10,
+        "vjp_calls": 9,
+        "decoder_calls": 0,
+        "decoder_jacobian_calls": 0,
+        "skip_final_corrector": false,
+        "skipped_correctors": 0,
+        "wall_clock_sec": 0.04420219999155961,
+        "peak_memory_mb": 376.04296875,
+        "peak_cuda_memory_mb": null,
+        "hardware": {
+          "device": "cpu",
+          "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+          "architecture": "AMD64",
+          "logical_cores": 16,
+          "torch_threads": 1
+        }
+      }
+    },
+    "matrix_free_decoder": {
+      "estimate": [
+        3.0010802911801564,
+        3.0130615655126474
+      ],
+      "exact": [
+        3.0010802911801573,
+        3.0130615655126483
+      ],
+      "atol": 1e-11,
+      "max_error": 8.881784197001252e-16,
+      "ledger": {
+        "model_calls": 0,
+        "conditional_evals": 0,
+        "unconditional_evals": 0,
+        "sample_forward_equivalents": 0,
+        "accepted_steps": 0,
+        "rejected_steps": 0,
+        "diagnostic_model_calls": 0,
+        "jvp_calls": 12,
+        "vjp_calls": 11,
+        "decoder_calls": 13,
+        "decoder_jacobian_calls": 0,
+        "skip_final_corrector": false,
+        "skipped_correctors": 0,
+        "wall_clock_sec": 0.03417629998875782,
+        "peak_memory_mb": 376.04296875,
+        "peak_cuda_memory_mb": null,
+        "hardware": {
+          "device": "cpu",
+          "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+          "architecture": "AMD64",
+          "logical_cores": 16,
+          "torch_threads": 1
+        }
+      }
+    },
     "interpolant": {
       "step": 1e-06,
       "errors": [
@@ -426,23 +554,24 @@
     }
   },
   "sha256": {
-    "pyproject.toml": "ee30bdaacee525c427c45bad97e6728fc9380b853451c7a5644f7278c77ac944",
+    "pyproject.toml": "69af621c46aeee04603d6f91d9438a7e513f0968d8d080c166126d6ddf5fd93a",
     "src/latentbench/__init__.py": "2dd346f5c3a65e3f923303947577740a8d4f0ac5d66f5bdbc617560547619753",
-    "src/latentbench/accounting.py": "117539c68c5e9093a7b09e3602cf82d6f84eddf54341f4e3ce0143a99296e6e6",
-    "src/latentbench/analytic_fields.py": "288169a9b0f601613742c39380532c86bb8381bf64d41de4bcae58b65c71bb0f",
+    "src/latentbench/accounting.py": "b42b50a30ab2cb62be9169705c5a030302a8134d418865bb6430770154332b2e",
+    "src/latentbench/analytic_fields.py": "ca629b664d38c896154d713bde8d0cdbc2dee3243d454898336a0c99f764c64d",
     "src/latentbench/conversions.py": "5d3852bd4e53f7c9ba4e942aaffd7fb541bcbe3d322d2a93309cd1bdbac9f34b",
-    "src/latentbench/diagnostics.py": "a05c96920413fe128a11e9c8d82e5e3a09201655787c250bc555573a7f7a4cd0",
-    "src/latentbench/interpolants.py": "cc3e4fa8df0dc24691bb63714b31f10741676588bf9335bc3facbdd6205cda56",
+    "src/latentbench/diagnostics.py": "5c040f75ad0f290efd8ea46b0e3f0da9ce5e93fdcad2a3887462188186191e68",
+    "src/latentbench/interpolants.py": "192683de9468811a72ca7bb403bcb45fe820026052673fe32e7a0cb525b69254",
     "src/latentbench/metrics.py": "15c1c8e9a472a9a23bdbcff125ab99c925f871d6c61849c097d92309bbe966ae",
     "src/latentbench/reproducibility.py": "a33d79e53585450838eac2bbfef6d5f8a2e8e1b5d6202e117941c2f7078d0f77",
     "src/latentbench/solvers.py": "ebfef590ea9654cd5d96232bccb4e78633c5993f82366cf40957e5b06a604e2d",
-    "tests/test_accounting.py": "e4bd949aed610ed18744c5bbc560aa32b82061f598afef801f24a68179bae137",
-    "tests/test_analytic_fields.py": "3a0cd4b00588ab02cc06e179fd19b0671c458c62c1c9647969d3cf128f1cc6b2",
-    "tests/test_conversions.py": "d52c6d53c629af823ac1b6f34d960c23c8671e18848ff37c0ba4893700459538",
-    "tests/test_diagnostics_and_decoder.py": "9725f660fb0feda9eeaaf50b0d86fde2c002e8535b95e3f815b79a60a34d6c45",
-    "tests/test_interpolants.py": "8b87cc77a7fe80a9a68325482db2c63563c61a801d5efc224ad2a460d132a117",
+    "tests/conftest.py": "f42e9d35703f2fe7143b22bde5752de0f84fbd259d92ae830b168e7be950ceff",
+    "tests/test_accounting.py": "ca446c21669ce646085eb26db35670552a53596a9f365c1df0c1983c46901692",
+    "tests/test_analytic_fields.py": "96fcb587c61d258f89885327913c26dd3bdb03a6a5cf7c2add069326cd2172d4",
+    "tests/test_conversions.py": "c682cf18ca7bdceed432818a675a5545ea69a3022859fe2e0c34f3e1e9ceff2d",
+    "tests/test_diagnostics_and_decoder.py": "2035168f05cd6e837f5064417bf2196bb1f63ce9a8ce7c549c08f3ae31be7553",
+    "tests/test_interpolants.py": "95e38ab3fac069f098a17bebff65552ab4b2286cc61093b6f99d479657169f0c",
     "tests/test_metrics_null.py": "2e75b497aeba9121864d57f841cb4b3024f8032a373120ea2d036c0177a2bdaf",
     "tests/test_reproducibility.py": "c8154e307c809f1a00e7aba087a74bc23e547e130d3f56941ed17a226ecd7e04",
-    "tests/test_solver_orders.py": "17a7467c07fd9070b479eb07603ea3fc85380d25da329ade8aac5d6d35b5a138"
+    "tests/test_solver_orders.py": "196df0d16a1b0093ae91b6fdd16ea58c74bf1dd6d36c456b1056e6364866cb5f"
   }
 }

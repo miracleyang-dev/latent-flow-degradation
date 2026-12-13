@@ -1,5 +1,6 @@
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,13 @@ REFERENCE_AGREEMENT = 2e-11
 
 
 class VerificationReport:
+    def __init__(self):
+        self.warnings = Counter()
+
+    def pytest_warning_recorded(self, warning_message):
+        key = (warning_message.category.__name__, str(warning_message.message))
+        self.warnings[key] += 1
+
     def pytest_sessionfinish(self, session, exitstatus):
         root = Path(session.config.rootpath)
         terminal = session.config.pluginmanager.get_plugin("terminalreporter")
@@ -36,7 +44,7 @@ class VerificationReport:
             return
         properties = {key: value for case in cases for key, value in case.user_properties}
         orders = {key: properties.pop(key) for key in list(properties) if key.startswith("order_")}
-        sources = sorted([*root.glob("src/latentbench/*.py"), *root.glob("tests/test_*.py"), root / "pyproject.toml"])
+        sources = sorted([*root.glob("src/latentbench/*.py"), *root.glob("tests/*.py"), root / "pyproject.toml"])
         files = {
             path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources
         }
@@ -48,8 +56,14 @@ class VerificationReport:
         }
         report = {
             "status": "passed" if success else "incomplete_or_failed",
-            "pytest": {"exit_code": int(exitstatus), "collected": session.testscollected, **counts,
-                       "warnings": len(stats.get("warnings", [])), "modules": sorted(selected)},
+            "pytest": {
+                "exit_code": int(exitstatus), "collected": session.testscollected, **counts,
+                "warnings": sum(self.warnings.values()), "modules": sorted(selected),
+                "warning_summary": [
+                    {"category": category, "message": message, "count": count}
+                    for (category, message), count in sorted(self.warnings.items())
+                ],
+            },
             "environment": {**environment_metadata(root), "scipy": scipy.__version__, "pytest": pytest.__version__},
             "dtype": str(DTYPE),
             "tolerances": {
@@ -80,7 +94,6 @@ class VerificationReport:
 
 @pytest.fixture(scope="module", autouse=True)
 def register_report(pytestconfig):
-    torch.set_num_threads(1)
     pytestconfig.pluginmanager.register(VerificationReport())
 
 

@@ -33,14 +33,14 @@ LINEAR = LinearInterpolant()
 
 
 def batch_time(state: Tensor, time: float | Tensor) -> Tensor:
-    if state.ndim != 2 or not state.is_floating_point() or not state.numel():
-        raise ValueError("state must be a nonempty floating tensor [batch, dimension]")
+    if state.ndim < 2 or not state.is_floating_point() or not state.numel():
+        raise ValueError("state must be a nonempty floating tensor [batch, ...]")
     values = torch.as_tensor(time, dtype=state.dtype, device=state.device)
     if values.ndim > 1 or values.numel() not in (1, len(state)):
         raise ValueError("time must be scalar or [batch]")
     if not torch.all((values >= DATA_TIME) & (values <= NOISE_TIME)):
         raise ValueError("time must be finite and in [0, 1]")
-    return values.reshape(-1, 1)
+    return values.reshape(-1, *([1] * (state.ndim - 1)))
 
 
 def validate_endpoints(interpolant: Interpolant) -> None:
@@ -60,9 +60,11 @@ def validate_grid(grid: Tensor) -> None:
         raise ValueError("time grid must be strictly monotone")
 
 
-def sampling_grid(steps: int, *, dtype: torch.dtype = torch.float64) -> Tensor:
+def sampling_grid(
+    steps: int, *, dtype: torch.dtype = torch.float64, device: torch.device | str = "cpu"
+) -> Tensor:
     if type(steps) is not int or steps < 1:
         raise ValueError("steps must be a positive integer")
-    grid = torch.linspace(NOISE_TIME, DATA_TIME, steps + 1, dtype=dtype, device="cpu")
+    grid = torch.linspace(NOISE_TIME, DATA_TIME, steps + 1, dtype=dtype, device=device)
     validate_grid(grid)
     return grid

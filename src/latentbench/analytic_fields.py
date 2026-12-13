@@ -56,8 +56,8 @@ class GaussianMixture:
         return self._marginal(self.interpolant(batch_time(rows, times)))
 
     def _posterior(self, state: Tensor, coeff: Coefficients) -> Posterior:
-        if state.shape[-1] != self.means.shape[-1] or state.dtype != self.means.dtype:
-            raise ValueError("state must match mixture dimension and dtype")
+        if state.ndim != 2 or state.shape[1] != self.means.shape[1] or state.dtype != self.means.dtype:
+            raise ValueError("mixture state must be [batch, dimension] with matching dimension and dtype")
         means, covariances = self._marginal(coeff)
         residual = state[:, None, :] - means
         factors = torch.linalg.cholesky(covariances)

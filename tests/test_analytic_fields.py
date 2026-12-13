@@ -10,11 +10,6 @@ COVARIANCES = torch.tensor([[[0.8, -0.2], [-0.2, 1.1]], [[0.5, 0.15], [0.15, 0.9
 WEIGHTS = torch.tensor([0.35, 0.65], dtype=DTYPE)
 
 
-@pytest.fixture(scope="module", autouse=True)
-def one_thread():
-    torch.set_num_threads(1)
-
-
 def test_single_component_against_independent_gaussian():
     mean, covariance = MEANS[0], COVARIANCES[0]
     mixture = GaussianMixture(WEIGHTS[:1], MEANS[:1], COVARIANCES[:1])
@@ -91,3 +86,9 @@ def test_velocity_by_prior_importance_sampling(record_property):
 def test_invalid_covariance():
     with pytest.raises(ValueError, match="positive definite"):
         GaussianMixture(WEIGHTS, MEANS, -COVARIANCES)
+
+
+def test_mixture_rejects_nonvector_states():
+    mixture = GaussianMixture(WEIGHTS, MEANS, COVARIANCES)
+    with pytest.raises(ValueError, match="batch, dimension"):
+        mixture.posterior(MEANS.view(2, 1, 1, 2), 0.3)

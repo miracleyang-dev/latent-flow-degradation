@@ -16,6 +16,9 @@ def curvature(velocity: Tensor, acceleration: Tensor, *, speed_floor: float = 1e
     """Compute |a_perpendicular| / speed^2 without subtracting two large squared norms."""
     if speed_floor <= 0 or velocity.shape != acceleration.shape:
         raise ValueError("expected matching vectors and a positive speed floor")
+    if velocity.ndim > 2:
+        velocity = velocity.flatten(1)
+        acceleration = acceleration.flatten(1)
     speed = torch.linalg.vector_norm(velocity, dim=-1, keepdim=True)
     safe_speed = speed.clamp_min(speed_floor)
     tangent = velocity / safe_speed
@@ -26,12 +29,8 @@ def curvature(velocity: Tensor, acceleration: Tensor, *, speed_floor: float = 1e
 
 def kinematics(context: EvaluationContext, state: Tensor, time: Tensor) -> Kinematics:
     require_context(context)
-
-    def evaluate(position: Tensor, instant: Tensor) -> Tensor:
-        return context.velocity(position, instant, diagnostic=True)
-
-    velocity = evaluate(state, time)
-    _, acceleration = torch.func.jvp(evaluate, (state, time), (velocity, torch.ones_like(time)))
+    velocity = context.velocity(state, time, diagnostic=True)
+    acceleration = context.diagnostic_jvp(state, velocity, time=time, time_direction=torch.ones_like(time))
     return Kinematics(velocity, acceleration, curvature(velocity, acceleration))
 
 
@@ -39,14 +38,44 @@ def spectral_norm(jacobian: Tensor) -> Tensor:
     return torch.linalg.matrix_norm(jacobian, ord=2)
 
 
-def velocity_jacobian(context: EvaluationContext, state: Tensor, time: Tensor) -> Tensor:
-    """Per-sample spatial Jacobians for fields with independent batch rows."""
+@torch.no_grad()
+def velocity_jacobian(
+    context: EvaluationContext, state: Tensor, time: Tensor, *, max_dimension: int = 128
+) -> Tensor:
+    """Exact [B,D,D] Jacobians for small, batch-independent vector fields."""
     require_context(context)
+    if state.ndim != 2 or not state.numel() or state.shape[1] > max_dimension:
+        raise ValueError("dense Jacobian requires small [B,D] vectors; use estimate_spectral_norm instead")
+    pullback = context.diagnostic_pullback(state, time=time)
+    basis = torch.eye(state.shape[1], dtype=state.dtype, device=state.device)
+    return torch.stack([pullback(row.expand_as(state)) for row in basis], dim=1)
 
-    def batch_sum(position: Tensor) -> Tensor:
-        return context.velocity(position, time, diagnostic=True).sum(0)
 
-    return torch.autograd.functional.jacobian(batch_sum, state).movedim(0, 1)
+@torch.no_grad()
+def estimate_spectral_norm(
+    context: EvaluationContext, state: Tensor, *, time: Tensor | None, iterations: int = 12, seed: int = 0
+) -> Tensor:
+    """Power iteration for deterministic, batch-independent velocity (time) or decoder (None)."""
+    require_context(context)
+    if type(iterations) is not int or iterations < 1:
+        raise ValueError("iterations must be a positive integer")
+    if state.ndim < 2 or not state.is_floating_point() or not state.numel():
+        raise ValueError("expected nonempty floating state [batch, ...]")
+    generator = torch.Generator(device=state.device).manual_seed(seed)
+    direction = torch.randn(state.shape, dtype=state.dtype, device=state.device, generator=generator)
+    axes = tuple(range(1, state.ndim))
+
+    def project(vector: Tensor) -> Tensor:
+        length = torch.linalg.vector_norm(vector, dim=axes, keepdim=True)
+        unit = vector / torch.where(length > 0, length, 1.0)
+        return context.diagnostic_jvp(state, unit, time=time)
+
+    if iterations > 1:
+        pullback = context.diagnostic_pullback(state, time=time)
+        for _ in range(iterations - 1):
+            direction = pullback(project(direction))
+    product = project(direction)
+    return torch.linalg.vector_norm(product.reshape(len(state), -1), dim=1)
 
 
 class ErrorDecomposition(NamedTuple):

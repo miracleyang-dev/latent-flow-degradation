@@ -49,3 +49,14 @@ def test_inclusive_boundaries_and_wronskian():
 
     actual = convert(state, 0.5, state, "velocity", "z0", interpolant=scaled_derivatives)
     assert torch.equal(actual, state * 0.75)
+
+
+def test_four_dimensional_conversion():
+    data = torch.arange(120, dtype=torch.float64).view(2, 3, 4, 5) / 120
+    noise = data.flip(2)
+    times = data.new_tensor([0.2, 0.8])
+    factors = times.view(2, 1, 1, 1)
+    state = (1 - factors) * data + factors * noise
+    score = convert(state, times, noise - data, "velocity", "score")
+    torch.testing.assert_close(score, -noise / factors, atol=1e-11, rtol=0)
+    torch.testing.assert_close(convert(state, times, score, "score", "z0"), data, atol=1e-11, rtol=0)

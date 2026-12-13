@@ -1,3 +1,28 @@
+# LatentBench: keep only the two L0 verification reports in version control.
+/outputs/*
+!/outputs/l0_convergence.md
+!/outputs/l0_verification_report.json
+
+# Local datasets, experiment runs and model weights
+/data/
+/datasets/
+/checkpoints/
+/runs/
+/wandb/
+/mlruns/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.pt.tmp
+*.ckpt.tmp
+
+# Local editor and OS state
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -151,8 +176,13 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
+!.env.*.example
+!.env.template
 .envrc
 .venv
+.venv-*/
 env/
 venv/
 ENV/

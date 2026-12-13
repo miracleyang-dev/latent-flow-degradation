@@ -1,10 +1,10 @@
 # L0 数值契约 · CPU / float64
 
-**复验**　在项目根目录安装 `python -m pip install -e ".[test]"` 后运行 `python -B -m pytest -q`。全套验收写入 `outputs/l0_verification_report.json` 和 `outputs/l0_convergence.md`。未建立 Git 提交时，提交信息为 `null`，报告另存各源码与测试的 SHA-256。
+**复验**　在项目根目录安装 `python -m pip install -e ".[test]"` 后运行 `python -B -m pytest -q`。验收统一使用一个 PyTorch 计算线程。全套结果写入 `outputs/l0_verification_report.json` 和 `outputs/l0_convergence.md`。`git.commit` 为运行时的 HEAD，`dirty=true` 表示工作区有变更，请用报告中的 SHA-256 核对实际源码、测试和配置。没有提交时记录 `null`。
 
 ## 1　状态、时间与参数化
 
-状态及四种估计均为 `[B,D]`，各行独立。解析场接受标量时间或 `[B]`；求解器传入标量，网格 `[N+1]` 与状态同精度。数据端为 0，噪声端为 1，`sampling_grid(N)` 严格递减。通用求解器可按给定单调网格双向积分，始终使用 $\Delta t=t_{i+1}-t_i$，不取绝对值。
+通用状态和四种估计为 `[B,...]`，样本独立；标量或 `[B]` 时间沿非批次轴广播。GMM 解析场仍限 `[B,D]`。数据端为 0，噪声端为 1。`sampling_grid(N, dtype=state.dtype, device=state.device)` 生成严格递减的 `[N+1]` 网格。求解器传入标量时间，可双向积分，始终使用 $\Delta t=t_{i+1}-t_i$，不取绝对值。
 
 $$z_t=\alpha z_0+\sigma\varepsilon,\quad \varepsilon\sim\mathcal N(0,I)\perp z_0,\qquad (\alpha,\sigma,\dot\alpha,\dot\sigma)=(1-t,t,-1,1).$$
 
@@ -16,9 +16,11 @@ $$\hat z_0=(\dot\sigma z_t-\sigma\hat v)/W,\qquad \hat\varepsilon=(\alpha\hat v-
 
 ## 2　诊断、误差与统计
 
-轨迹加速度 $a=\partial_tu+J_z u\,u$ 由方向 $(u,1)$ 的 JVP 求出。几何曲率 $\kappa=\|a-\langle a,\hat u\rangle\hat u\|_2/\|u\|_2^2$，其中 $\hat u=u/\|u\|_2$；速度不超过 $10^{-12}$ 时返回保护值 0，不代表静止点的几何曲率有定义。
+轨迹加速度 $a=\partial_tu+J_z u\,u$ 由方向 $(u,1)$ 的 JVP 求出。几何曲率 $\kappa=\|a-\langle a,\hat u\rangle\hat u\|_2/\|u\|_2^2$，其中 $\hat u=u/\|u\|_2$，内积和范数覆盖每个样本的全部非批次轴；速度不超过 $10^{-12}$ 时返回保护值 0，不代表静止点的几何曲率有定义。
 
 解码器 $D_c(z)=Az+c\|z\|_2^2b$，$A$ 为 `[M,D]`，$b$ 为 `[M]`。以参考终点 $z$ 和数值误差 $e$ 计算 $\Delta D=(A+2cbz^\top)e+c\|e\|_2^2b$。雅可比用谱范数。增益扫描固定同一轨迹，选取线性与非线性误差同向的例子；**不假设任意方向均单调放大**。
+
+`velocity_jacobian` 精确返回 `[B,D,D]`，默认保护上限 `max_dimension=128`。高维可用 `estimate_spectral_norm(context, state, time=t)` 估计固定时刻的速度场雅可比谱范数，`time=None` 则估计解码器。要求映射确定、样本独立；以局部随机向量启动 $J^\top J$ 幂迭代，返回每个样本的 $\|Jq\|_2$，不构造稠密矩阵。有限次结果不是严格上界，也不是 Frobenius 范数。
 
 轻量恢复测试的损失是所有样本、所有坐标平方误差的均值 $\sum_{i,j}e_{ij}^2/(BD)$。收敛试验使用终点二范数，不做损失归约；以四档 $h$ 回归 $\log E$ 对 $\log h$。零分布每次从同一真实样本池无放回抽取两组、组间不重叠，跨次可复用；报告均值向量差的二范数及其经验分位数，不是 FID。
 
@@ -26,4 +28,6 @@ $$\hat z_0=(\dot\sigma z_t-\sigma\hat v)/W,\qquad \hat\varepsilon=(\alpha\hat v-
 
 所有求解及诊断通过 `EvaluationContext`。一次物理前向记一次 `model_calls`；普通场记无条件分支。`sample_forward_equivalents` 按每个原始样本经历的分支数计，不乘批量。CFG 拆分／拼批分别为 2／1 次前向，均计条件和无条件各 1、等价前向 2。`diagnostic_model_calls` 是总前向的子集；一次运动学诊断含取速度和 JVP 两次场求值。解码与解析雅可比分开记。
 
-Euler 每步 1 次、Heun 默认 2 次；只有显式允许才能在最终数据端跳过校正，记录开关和次数。接受与拒绝分别计数，拒步不退还前向。耗时自上下文构造至读取快照；峰值为进程驻留内存高水位（MiB），非单次积分增量。
+`jvp_calls`、`vjp_calls` 独立统计方向导数和转置乘积，不再折算成前向次数。精确速度雅可比复用一次前向，做 $D$ 次 VJP。谱范数估计做 $n$ 次 JVP、$n-1$ 次 VJP；当 $n>1$ 时另有一次构造反向映射的前向。Euler 每步 1 次、Heun 默认 2 次；只有显式允许才能在最终数据端跳过校正，记录开关和次数。接受与拒绝分别计数，拒步不退还前向。
+
+上下文绑定首个输入设备，不跨设备复用。`peak_memory_mb` 是进程驻留内存高水位；`peak_cuda_memory_mb` 是该 CUDA 设备自进程启动或上次外部重置以来的张量分配峰值（均为 MiB，非单次积分增量），CPU 时为 `null`。耗时自构造至快照，不强制同步 GPU。

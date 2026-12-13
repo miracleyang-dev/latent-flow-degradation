@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "latent-flow-degradation"
 version = "0.1.0"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = ["torch>=2,<3", "numpy>=1.23", "psutil>=5; sys_platform == 'win32'"]
 
