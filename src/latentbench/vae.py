@@ -5,6 +5,7 @@ import torch
 from torch import Tensor, nn
 
 from .data import file_hash, get_split, next_batch, normalize, seed_all, training_cursor, write_json
+from .progress import progress
 from .reproducibility import config_hash
 
 
@@ -76,7 +77,7 @@ def latent_statistics(means: Tensor, logvars: Tensor, use_scale: bool) -> dict:
 @torch.no_grad()
 def encode_images(model: ConvVAE, images: Tensor, batch_size: int, device: torch.device) -> tuple[Tensor, Tensor]:
     means, logvars = [], []
-    for batch in images.split(batch_size):
+    for batch in progress(images.split(batch_size), "Encode latents"):
         mean, logvar = model.encode(normalize(batch, device))
         means.append(mean.cpu())
         logvars.append(logvar.cpu())
@@ -101,7 +102,8 @@ def train_vae(config: dict, output: Path, device: torch.device) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     with (output / "ae_train.csv").open("w", encoding="utf-8") as stream:
         stream.write("step,l1,kl_per_dim,kl_total,loss\n")
-        for step in range(1, options["steps"] + 1):
+        steps = progress(range(1, options["steps"] + 1), "VAE", unit="step")
+        for step in steps:
             indices = next_batch(cursor, len(train.labels), batch_size)
             images = normalize(train.images[indices], device)
             prediction, mean, logvar = model(images)
@@ -112,7 +114,10 @@ def train_vae(config: dict, output: Path, device: torch.device) -> dict:
             loss.backward()
             optimizer.step()
             if step == 1 or step % 100 == 0 or step == options["steps"]:
-                stream.write(f"{step},{reconstruction.item()},{terms.mean().item()},{terms.sum(1).mean().item()},{loss.item()}\n")
+                value = loss.item()
+                steps.set_postfix_str(f"loss={value:.5f}", refresh=False)
+                stream.write(f"{step},{reconstruction.item()},{terms.mean().item()},{terms.sum(1).mean().item()},{value}\n")
+                stream.flush()
     model.eval()
     means, logvars = encode_images(model, train.images, batch_size, device)
     stats = latent_statistics(means, logvars, options.get("use_latent_scale", True))

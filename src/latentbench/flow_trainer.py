@@ -11,6 +11,7 @@ from .accounting import EvaluationContext, hardware_info, peak_memory_mb
 from .data import next_batch, seed_all, training_cursor, write_json
 from .interpolants import LINEAR, batch_time
 from .latent_cache import cache_spec, load_ae, load_cache
+from .progress import progress
 from .reproducibility import config_hash, load_checkpoint, save_checkpoint
 from .unet import ConditionalUNet
 
@@ -76,7 +77,8 @@ def train_flow(
         torch.cuda.reset_peak_memory_stats(device)
     started = perf_counter()
     previous_seconds = cursor["wall_clock_sec"]
-    for step in range(start + 1, stop + 1):
+    steps = progress(range(start + 1, stop + 1), f"FM seed={seed}", unit="step", initial=start, total=stop)
+    for step in steps:
         indices = next_batch(cursor, size, batch_size)
         data = cached["latents"][indices].to(device)
         labels = cached["labels"][indices].to(device)
@@ -100,6 +102,8 @@ def train_flow(
         with torch.no_grad():
             for average, parameter in zip(ema.parameters(), model.parameters()):
                 average.lerp_(parameter, 1 - options["ema_decay"])
+        if step == start + 1 or step % 100 == 0 or step == stop:
+            steps.set_postfix_str(f"loss={loss.item():.5f}", refresh=False)
         if step % options["save_every"] and step != stop:
             continue
         if use_cuda:

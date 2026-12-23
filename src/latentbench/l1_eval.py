@@ -14,6 +14,7 @@ from .flow_trainer import load_ema
 from .interpolants import sampling_grid
 from .latent_cache import load_ae
 from .metrics import real_vs_real
+from .progress import progress, stage
 from .reproducibility import config_hash
 from .solvers import euler, heun
 
@@ -34,6 +35,7 @@ class FeatureProtocol:
 
             if version("clean-fid") != "0.1.35":
                 raise RuntimeError("use clean-fid==0.1.35 for this protocol")
+            stage(f"Loading Inception ({split})")
             self.resize = fid.build_resizer("clean")
             self.model = fid.build_feature_extractor("clean", device=device, use_dataparallel=False)
             backend = "clean-fid==0.1.35/clean/inception_v3"
@@ -69,7 +71,10 @@ class FeatureProtocol:
         from cleanfid import fid
 
         features = []
-        for batch in images.split(self.batch):
+        batches = images.split(self.batch)
+        if len(batches) > 1:
+            batches = progress(batches, "Inception features")
+        for batch in batches:
             resized = np.stack([self.resize(image) for image in batch.permute(0, 2, 3, 1).numpy()])
             values = fid.get_batch_features(torch.from_numpy(resized).permute(0, 3, 1, 2), self.model, self.device)
             features.append(torch.from_numpy(values))
@@ -83,9 +88,11 @@ class FeatureProtocol:
         first = (self.real if real is None else real).numpy()
         second = generated.numpy()
         stats = self.real_stats if real is None else (first.mean(0), np.cov(first, rowvar=False))
+        stage("Computing FID" if kid else "Computing rFID")
         distance = fid.frechet_distance(*stats, second.mean(0), np.cov(second, rowvar=False))
         result = {"fid": float(distance), "kid": None}
         if kid:
+            stage("Computing KID")
             previous = np.random.get_state()
             try:
                 np.random.seed(self.metadata["kid_seed"])
@@ -102,6 +109,7 @@ class FeatureProtocol:
         kernel_values = []
 
         def distances(first: Tensor, second: Tensor) -> Tensor:
+            stage(f"Real vs real {len(kernel_values) + 1}/{repeats}")
             values = self.compare(first, second)
             kernel_values.append(values["kid"])
             return torch.tensor(values["fid"], dtype=torch.float64)
@@ -112,7 +120,7 @@ class FeatureProtocol:
 
     def coverage(self, features: Tensor, labels: Tensor) -> dict:
         rows = {}
-        for category in range(10):
+        for category in progress(range(10), "Coverage", unit="class"):
             real = self.real[self.labels == category]
             generated = features[labels == category]
             fraction = None
@@ -133,7 +141,7 @@ def reconstruction_metrics(model, dataset: Split, data: dict, split: str, direct
     context = EvaluationContext(lambda state, time: state, decoder=model.decoder)
     features = []
     error = 0.0
-    for batch in dataset.images.split(batch_size):
+    for batch in progress(dataset.images.split(batch_size), f"rFID {split}"):
         images = normalize(batch, device)
         means, _ = model.encode(images)
         decoded = context.decode(means)
@@ -185,7 +193,8 @@ def sample_budget(model, decoder, protocol: FeatureProtocol, noise: Tensor, labe
     count = min(options["diagnostic_samples"], len(noise))
     path = [[] for _ in range(intervals + 1)]
     latents, decoded_subset, features, costs = [], [], [], []
-    for start in range(0, len(noise), options["batch_size"]):
+    starts = range(0, len(noise), options["batch_size"])
+    for start in progress(starts, f"{solver} NFE={nfe} ({len(noise)} samples)"):
         end = start + options["batch_size"]
         state = noise[start:end].to(protocol.device)
         context = conditional_context(model, decoder, labels[start:end].to(protocol.device))
@@ -223,7 +232,7 @@ def trajectory_diagnostics(model, decoder, labels: Tensor, traced: list, options
     costs, decoder_norms = [], []
     nodes = [{"time": time, "acceleration_norm": [], "curvature": [], "velocity_jacobian_norm": []}
              for time, _ in traced]
-    for start in range(0, count, options["batch_size"]):
+    for start in progress(range(0, count, options["batch_size"]), "Trajectory diagnostics"):
         end = min(count, start + options["batch_size"])
         context = conditional_context(model, decoder, labels[start:end].to(device))
         terminal = traced[-1][1][start:end].to(device)
@@ -290,7 +299,14 @@ def evaluate(directory: Path, config: dict, seed: int, device: torch.device, *,
     def decoder(state: Tensor) -> Tensor:
         return ae.decoder(state / summary["latent_scale"])
 
+    # Heun 128 is reused in the comparison table. Heun 256 is an extra reference.
+    runs = 2 * len(NFES) + 1
+    run = 0
+
     def sample(solver: str, nfe: int, *, trajectory: bool = False) -> tuple:
+        nonlocal run
+        run += 1
+        stage(f"{mode} seed={seed} | sampling {run}/{runs} | {solver} NFE={nfe}")
         return sample_budget(model, decoder, protocol, noise, labels, options, solver, nfe, trajectory=trajectory)
 
     lower = sample("heun", 128)
@@ -311,6 +327,7 @@ def evaluate(directory: Path, config: dict, seed: int, device: torch.device, *,
                    "fid_abs_gap": fid_gap, "latent_ok": latent_ok, "fid_ok": fid_ok, "converged": converged,
                    "warning": message, "heun_128_fid": lower[0]["fid"], "heun_256_fid": reference[0]["fid"]}
     diagnostics = trajectory_diagnostics(model, decoder, labels, reference[3], options, device)
+    stage(f"Reference convergence: {converged}")
     rows = []
     for solver in ("euler", "heun"):
         for nfe in NFES:

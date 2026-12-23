@@ -26,6 +26,16 @@ python -B -m pytest -q -rs
 
 GPU 上 `test_cuda_smoke.py` 必须通过，不能跳过。CPU 上允许仅该项跳过。混合运行 L0/L1 测试不会重写冻结的 L0 报告。需要公开复验时记录 `git rev-parse HEAD`、`git status --short` 及 `python -m pip freeze`。下面各块在同一 shell 依次执行。
 
+### 查看运行进度
+
+已安装项目的环境可用 `python -c "import tqdm"` 检查依赖，缺失时运行 `python -m pip install "tqdm>=4.64"`。
+训练进度按步显示，FM 恢复后从已保存步数继续。Loss 为最近一次记录的批次值。
+评测先跑 Heun 128 和 256，再做轨迹诊断及其余 11 组采样，最后计算真实数据基线。
+每组按批次显示进度，ETA 只估算当前阶段。FID 和 KID 库函数运行期间只显示阶段名称。
+
+进度写入标准错误。使用 `2>&1 | tee logs/eval.log` 时，进度按行记录，长循环约每 5 秒刷新一次，
+可在另一终端运行 `tail -f logs/eval.log`。评测报告仍在全部完成后写入。
+
 ## 2. 先跑冒烟，不下载图像或 Inception
 
 用全新输出目录。模拟 40/20/20 个训练、验证、测试样本；只训练 VAE 两步、FM 六步，在第三步保存后重启。评测用 16 个同源配对样本。CPU 可改 `device=cpu`；Windows 可直接用项目的 `.venv\Scripts\python.exe` 代替 `python`。
