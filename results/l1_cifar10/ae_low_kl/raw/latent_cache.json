@@ -1,0 +1,21 @@
+{
+  "key": "f9b7617936fd36a4542b7928ab61cfaa9857097458312e0f029c7ee120c90a39",
+  "ae_hash": "0625a7b8b3837c3480daf0ddbbefe56887b1fd5ec81016477f95ea7bfd58b992",
+  "split": "train",
+  "transform": {
+    "input": "rgb_uint8_to_minus1_plus1",
+    "encoding": "posterior_mean",
+    "indices_hash": "bb8a44ed4d51a193c01a59d62e9dd90650b8973e7fac95d1d7655496918dd380",
+    "augmentation": "none"
+  },
+  "latent_scale": 0.7250281807607437,
+  "dtype": "torch.float32",
+  "count": 45000,
+  "shape": [
+    45000,
+    4,
+    8,
+    8
+  ],
+  "sha256": "b30f9aeeb9ce36d1e6d654633c78c4c100dbf3e23ba6a486b187b4d6bc3a5e9c"
+}

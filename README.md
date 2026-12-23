@@ -29,3 +29,5 @@ python -B -m pytest -q
 ## 当前阶段
 
 **L0 Verified / L1 In Progress**
+
+[L1 CIFAR-10 Low KL 实验结果](results/l1_cifar10/ae_low_kl/README.md) · 三个训练种子的 10K 验证集评测已完成，参考解均通过收敛检查。High KL 对照和 50K 测试集确认尚未完成。

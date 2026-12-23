@@ -1,0 +1,73 @@
+{
+  "ae": {
+    "f": 4,
+    "channels": 4,
+    "width": 64,
+    "beta_kl": 0.0001,
+    "seed": 17,
+    "batch_size": 128,
+    "steps": 50000,
+    "lr": 0.0002,
+    "use_latent_scale": true
+  },
+  "data": {
+    "name": "cifar10",
+    "root": "data/cifar10",
+    "split_seed": 1729,
+    "download": true
+  },
+  "train_hash": "bb8a44ed4d51a193c01a59d62e9dd90650b8973e7fac95d1d7655496918dd380",
+  "latent_scale": 0.7250281807607437,
+  "encoding": "posterior_mean",
+  "selection": "fixed_final_step",
+  "ae_hash": "0625a7b8b3837c3480daf0ddbbefe56887b1fd5ec81016477f95ea7bfd58b992",
+  "C": 4,
+  "f": 4,
+  "rfid": {
+    "val": {
+      "rfid": 70.70896379601612,
+      "l1": 0.06159426752726237,
+      "protocol": {
+        "backend": "clean-fid==0.1.35/clean/inception_v3",
+        "dataset": "cifar10",
+        "real_split": "val",
+        "split_hash": "0b22acaa439733c595b7f7e32e58a1f5cf6f0ede259d62c4875da23cc32bc1f2",
+        "input": "RGB uint8 [0,255]",
+        "real_count": 5000,
+        "pillow": "11.0.0",
+        "scipy": "1.17.1",
+        "resize": "clean/PIL-bicubic-299",
+        "real_statistics_cache": "real_e9c4e33e0c477b57a47bc330bb942a7a58d3e8529b3c6239a970d415fc257ec5.pt",
+        "kid_subsets": 100,
+        "kid_max_subset_size": 1000,
+        "kid_seed": 71
+      },
+      "decoder_calls": 40
+    },
+    "test": {
+      "rfid": 65.28203336523268,
+      "l1": 0.061393579689661665,
+      "protocol": {
+        "backend": "clean-fid==0.1.35/clean/inception_v3",
+        "dataset": "cifar10",
+        "real_split": "test",
+        "split_hash": "dcf4e612bdc22037e69899569b2848aa50364107fc48912687dcef20537e01e5",
+        "input": "RGB uint8 [0,255]",
+        "real_count": 10000,
+        "pillow": "11.0.0",
+        "scipy": "1.17.1",
+        "resize": "clean/PIL-bicubic-299",
+        "real_statistics_cache": "real_0fcd88adde4ff90d4c70ee3c21c60f966142bf83bcae3d6396713e12eacb4f81.pt",
+        "kid_subsets": 100,
+        "kid_max_subset_size": 1000,
+        "kid_seed": 71
+      },
+      "decoder_calls": 79
+    }
+  },
+  "split_hashes": {
+    "train": "bb8a44ed4d51a193c01a59d62e9dd90650b8973e7fac95d1d7655496918dd380",
+    "val": "0b22acaa439733c595b7f7e32e58a1f5cf6f0ede259d62c4875da23cc32bc1f2",
+    "test": "dcf4e612bdc22037e69899569b2848aa50364107fc48912687dcef20537e01e5"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "config": {
+    "options": {
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "width": 128,
+      "batch_size": 128,
+      "steps": 150000,
+      "save_every": 5000,
+      "lr": 0.0002,
+      "ema_decay": 0.9999,
+      "bf16": true,
+      "p_t": "uniform",
+      "w_t": 1.0
+    },
+    "seed": 303,
+    "cache": {
+      "key": "f9b7617936fd36a4542b7928ab61cfaa9857097458312e0f029c7ee120c90a39",
+      "ae_hash": "0625a7b8b3837c3480daf0ddbbefe56887b1fd5ec81016477f95ea7bfd58b992",
+      "split": "train",
+      "transform": {
+        "input": "rgb_uint8_to_minus1_plus1",
+        "encoding": "posterior_mean",
+        "indices_hash": "bb8a44ed4d51a193c01a59d62e9dd90650b8973e7fac95d1d7655496918dd380",
+        "augmentation": "none"
+      },
+      "latent_scale": 0.7250281807607437,
+      "dtype": "torch.float32"
+    },
+    "coupling": "independent",
+    "interpolant": "linear",
+    "loss": "mean(B,C,H,W)"
+  },
+  "config_hash": "430e973d3f593e094542c20ddfd335efddc15d28c451655df8a87512955277ee",
+  "global_step": 150000,
+  "images_seen": 19200000,
+  "parameters": 3015300,
+  "flops_estimate": 11074220851200000,
+  "flops_per_step": 73828139008,
+  "flops_method": "torch FlopCounterMode: first forward+backward supported ops, fixed batch",
+  "hardware": {
+    "device": "cuda",
+    "processor": "x86_64",
+    "architecture": "x86_64",
+    "logical_cores": 8,
+    "torch_threads": 4,
+    "device_index": 0,
+    "gpu_name": "NVIDIA GeForce RTX 4090",
+    "cuda_version": "12.4"
+  },
+  "bf16_active": true,
+  "loss": 0.9985007047653198,
+  "wall_clock_sec": 819.1996065830008,
+  "peak_memory_mb": 1449.1875,
+  "peak_cuda_memory_mb": 162.6611328125,
+  "checkpoint": "last.pt"
+}
