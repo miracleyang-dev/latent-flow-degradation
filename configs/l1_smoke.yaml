@@ -1,0 +1,34 @@
+data:
+  name: synthetic
+  split_seed: 1729
+ae:
+  f: 4
+  channels: 4
+  width: 4
+  beta_kl: 0.0001
+  seed: 17
+  batch_size: 8
+  steps: 2
+  lr: 0.0002
+  use_latent_scale: true
+fm:
+  seeds: [101]
+  width: 4
+  batch_size: 8
+  steps: 6
+  save_every: 3
+  lr: 0.0002
+  ema_decay: 0.99
+  bf16: false
+  p_t: uniform
+  w_t: 1.0
+evaluation:
+  budget: smoke
+  batch_size: 16
+  sample_seed: 321
+  diagnostic_samples: 4
+  power_iterations: 2
+  trajectory_intervals: 2
+  max_reference_l2: 0.05
+  max_reference_fid_gap: 0.1
+  null_repeats: 3

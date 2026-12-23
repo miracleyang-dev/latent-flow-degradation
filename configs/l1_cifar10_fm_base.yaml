@@ -1,0 +1,21 @@
+fm:
+  seeds: [101, 202, 303]
+  width: 128
+  batch_size: 128
+  steps: 150000
+  save_every: 5000
+  lr: 0.0002
+  ema_decay: 0.9999
+  bf16: true
+  p_t: uniform
+  w_t: 1.0
+evaluation:
+  budget: screen_10k
+  batch_size: 128
+  sample_seed: 321
+  diagnostic_samples: 256
+  power_iterations: 12
+  trajectory_intervals: 4
+  max_reference_l2: 0.05
+  max_reference_fid_gap: 0.1
+  null_repeats: 5

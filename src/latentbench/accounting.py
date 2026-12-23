@@ -74,13 +74,14 @@ class CostLedger:
 class EvaluationContext:
     """Count physical forwards separately from per-sample branch work."""
 
-    __slots__ = ("__field", "__scale", "__packed", "__decoder", "__cost", "__start", "__device")
+    __slots__ = ("__field", "__scale", "__packed", "__decoder", "__cost", "__start", "__device", "__conditional")
 
     def __init__(
         self,
         field: Field | GuidedField,
         *,
         cfg_scale: float | None = None,
+        is_conditional: bool = False,
         packed: bool = False,
         decoder: Decoder | None = None,
     ) -> None:
@@ -88,6 +89,7 @@ class EvaluationContext:
             raise ValueError("a callable field is required; packed evaluation requires CFG")
         self.__field = field
         self.__scale = cfg_scale
+        self.__conditional = is_conditional
         self.__packed = packed
         self.__decoder = decoder
         self.__cost = CostLedger()
@@ -119,7 +121,10 @@ class EvaluationContext:
         cost.model_calls += 1
         cost.diagnostic_model_calls += int(diagnostic)
         if mask is None:
-            cost.unconditional_evals += 1
+            if self.__conditional:
+                cost.conditional_evals += 1
+            else:
+                cost.unconditional_evals += 1
             cost.sample_forward_equivalents += 1
             result = self.__field(state, time)
         else:

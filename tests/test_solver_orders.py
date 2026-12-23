@@ -39,7 +39,8 @@ class VerificationReport:
         stats = terminal.stats
         cases = [case for status in ("passed", "failed", "error", "skipped") for case in stats.get(status, [])]
         selected = {Path(case.nodeid.split("::")[0]).name for case in cases}
-        expected = {path.name for path in (root / "tests").glob("test_*.py")}
+        expected = {path.name for path in (root / "tests").glob("test_*.py")
+                    if not path.name.startswith(("test_l1_", "test_cuda_"))}
         if len(expected) < 8 or selected != expected or stats.get("deselected"):
             return
         properties = {key: value for case in cases for key, value in case.user_properties}

@@ -1,0 +1,15 @@
+data:
+  name: cifar10
+  root: data/cifar10
+  split_seed: 1729
+  download: true
+ae:
+  f: 4
+  channels: 4
+  width: 64
+  beta_kl: 0.0001
+  seed: 17
+  batch_size: 128
+  steps: 50000
+  lr: 0.0002
+  use_latent_scale: true

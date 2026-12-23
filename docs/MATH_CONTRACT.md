@@ -26,7 +26,7 @@ $$\hat z_0=(\dot\sigma z_t-\sigma\hat v)/W,\qquad \hat\varepsilon=(\alpha\hat v-
 
 ## 3　成本口径
 
-所有求解及诊断通过 `EvaluationContext`。一次物理前向记一次 `model_calls`；普通场记无条件分支。`sample_forward_equivalents` 按每个原始样本经历的分支数计，不乘批量。CFG 拆分／拼批分别为 2／1 次前向，均计条件和无条件各 1、等价前向 2。`diagnostic_model_calls` 是总前向的子集；一次运动学诊断含取速度和 JVP 两次场求值。解码与解析雅可比分开记。
+所有求解及诊断通过 `EvaluationContext`。一次物理前向记一次 `model_calls`。无 CFG 时默认记无条件分支；固定标签的单分支场设 `is_conditional=True`，每次只记条件分支 1、等价前向 1。`sample_forward_equivalents` 按每个原始样本经历的分支数计，不乘批量。CFG 下忽略该开关，拆分／拼批分别为 2／1 次前向，均计条件和无条件各 1、等价前向 2。`diagnostic_model_calls` 是总前向的子集；一次运动学诊断含取速度和 JVP 两次场求值。解码与解析雅可比分开记。
 
 `jvp_calls`、`vjp_calls` 独立统计方向导数和转置乘积，不再折算成前向次数。精确速度雅可比复用一次前向，做 $D$ 次 VJP。谱范数估计做 $n$ 次 JVP、$n-1$ 次 VJP；当 $n>1$ 时另有一次构造反向映射的前向。Euler 每步 1 次、Heun 默认 2 次；只有显式允许才能在最终数据端跳过校正，记录开关和次数。接受与拒绝分别计数，拒步不退还前向。
 
